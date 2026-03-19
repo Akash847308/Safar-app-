@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SAFAR v5</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090F;--surf:#111620;--surf2:#161C2A;--border:rgba(255,255,255,0.07);
+  --gold:#F5A623;--orange:#FF6B1A;--jade:#0FD98A;--red:#FF4060;--sky:#3B9EFF;--purple:#A064FF;
+  --text:#EEF2FF;--sub:#7888A8;--faint:#1E2638;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#04060B;font-family:'Sora','Noto Sans Devanagari',sans-serif;color:var(--text);overflow-x:hidden}
+
+/* PHONE */
+.phone{width:393px;height:852px;margin:16px auto;background:var(--bg);border-radius:50px;border:1.5px solid rgba(255,255,255,.1);box-shadow:0 60px 140px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.04);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:34px;background:var(--bg);border-radius:0 0 20px 20px;z-index:100}
+.sbar{height:52px;padding:14px 26px 0;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:10}
+.stime{font-size:15px;font-weight:700}
+.sicons{font-size:13px;display:flex;gap:4px}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;flex-direction:column;padding-bottom:82px}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:flex;animation:su .35s cubic-bezier(.22,.68,0,1.15)}
+@keyframes su{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ SPLASH ══ */
+#splash{justify-content:center;align-items:center;text-align:center;padding-bottom:0!important;
+  background:radial-gradient(ellipse 90% 55% at 50% 20%,rgba(245,166,35,.13) 0%,transparent 65%)}
+.sp-orb{width:108px;height:108px;background:linear-gradient(135deg,var(--gold),var(--orange));border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:50px;margin-bottom:26px;box-shadow:0 0 0 14px rgba(245,166,35,.07),0 0 80px rgba(245,166,35,.45);animation:op 3.5s ease-in-out infinite;position:relative;z-index:1}
+@keyframes op{0%,100%{transform:scale(1)}50%{transform:scale(1.05);box-shadow:0 0 0 22px rgba(245,166,35,.04),0 0 110px rgba(245,166,35,.6)}}
+.sp-title{font-size:64px;font-weight:800;letter-spacing:10px;background:linear-gradient(135deg,#fff 0%,var(--gold) 55%,var(--orange) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative;z-index:1}
+.sp-eng{font-size:10px;letter-spacing:3px;color:var(--sub);margin-top:7px;text-transform:uppercase;position:relative;z-index:1}
+.sp-hin{font-size:20px;font-weight:600;color:var(--text);margin-top:11px;position:relative;z-index:1;font-family:'Noto Sans Devanagari',sans-serif}
+.sp-line{width:52px;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px auto;position:relative;z-index:1}
+.flag{display:flex;width:94px;height:4px;border-radius:2px;overflow:hidden;margin:0 auto 32px;position:relative;z-index:1}
+.flag div:nth-child(1){flex:1;background:#FF9933}.flag div:nth-child(2){flex:1;background:#fff}.flag div:nth-child(3){flex:1;background:#138808}
+.sp-btn{background:linear-gradient(135deg,var(--gold),var(--orange));color:#07090F;border:none;padding:17px 58px;border-radius:100px;font-size:16px;font-weight:800;font-family:'Sora',sans-serif;cursor:pointer;box-shadow:0 8px 32px rgba(245,166,35,.42);transition:transform .18s;position:relative;z-index:1}
+.sp-btn:active{transform:scale(.97)}
+.sp-ver{margin-top:18px;font-size:11px;color:var(--sub);position:relative;z-index:1}
+
+/* TOPBAR */
+.topbar{padding:14px 20px 8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px;background:linear-gradient(90deg,var(--text),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ppill{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,rgba(245,166,35,.18),rgba(255,107,26,.12));color:var(--gold);border:1px solid rgba(245,166,35,.38)}
+
+/* GREETING */
+.greet{padding:0 20px 12px}
+.greet-title{font-size:20px;font-weight:700}
+.greet-title span{color:var(--gold)}
+.greet-sub{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-top:4px}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--jade);animation:blink 1.6s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* SEARCH CARD */
+.sc{margin:0 14px 12px;background:var(--surf);border-radius:22px;padding:16px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,.28)}
+.ri{display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--surf2);border-radius:12px;border:1px solid var(--border);transition:border-color .2s}
+.ri+.ri{margin-top:7px}
+.ri:focus-within{border-color:rgba(245,166,35,.44)}
+.rdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.rdot.from{background:var(--jade);box-shadow:0 0 8px var(--jade)}
+.rdot.to{background:var(--red);box-shadow:0 0 8px var(--red)}
+.ri input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-weight:500;font-family:'Sora','Noto Sans Devanagari',sans-serif;flex:1;min-width:0}
+.ri input::placeholder{color:var(--sub);font-weight:400}
+.rswap{width:28px;height:28px;background:var(--faint);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;border:1px solid var(--border);flex-shrink:0}
+
+.buy-btn{background:linear-gradient(135deg,#0FD98A,#3B9EFF)!important;color:#07090F!important;animation:buypulse 2s ease-in-out infinite}
+@keyframes buypulse{0%,100%{box-shadow:0 5px 20px rgba(15,217,138,.35)}50%{box-shadow:0 8px 32px rgba(15,217,138,.65)}}
+
+/* BUY MODAL */
+.buy-modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px)}
+.buy-modal-overlay.open{display:flex;animation:su .3s ease}
+.buy-modal{background:var(--surf);border-radius:28px 28px 0 0;padding:28px 22px 36px;width:100%;border-top:2px solid rgba(15,217,138,.4)}
+.bm-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.bm-title{font-size:20px;font-weight:800;text-align:center;margin-bottom:4px}
+.bm-title span{color:var(--jade)}
+.bm-sub{font-size:12px;color:var(--sub);text-align:center;margin-bottom:20px}
+.bm-methods{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.bm-method{background:var(--surf2);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .18s;font-size:13px;font-weight:600}
+.bm-method:active{border-color:var(--jade);background:rgba(15,217,138,.08)}
+.bm-method .bmi{font-size:22px;flex-shrink:0}
+.bm-method .bmd{font-size:10px;color:var(--sub);margin-top:2px;font-weight:400}
+.bm-pay{width:100%;background:linear-gradient(135deg,var(--jade),var(--sky));color:#07090F;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;font-family:'Sora',sans-serif;cursor:pointer;margin-bottom:10px}
+.bm-cancel{width:100%;background:none;border:none;color:var(--sub);font-size:13px;font-family:'Sora',sans-serif;cursor:pointer;padding:8px}
+.bm-secure{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;color:var(--sub);margin-top:6px}
+
+/* AI CHATBOT */
+.chat-fab{position:absolute;bottom:92px;right:14px;width:50px;height:50px;background:linear-gradient(135deg,var(--purple),var(--sky));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;box-shadow:0 6px 24px rgba(160,100,255,.5);z-index:200;border:none;animation:chatpulse 3s ease-in-out infinite}
+@keyframes chatpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.chat-badge{position:absolute;top:-4px;right:-4px;background:var(--red);border-radius:50%;width:16px;height:16px;font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center}
+.chat-panel{position:absolute;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column}
+.chat-panel.open{display:flex;animation:su .3s ease}
+.chat-topbar{padding:52px 16px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.chat-avatar{width:38px;height:38px;background:linear-gradient(135deg,var(--purple),var(--sky));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chat-info .chat-name{font-size:14px;font-weight:700}
+.chat-info .chat-status{font-size:10px;color:var(--jade);display:flex;align-items:center;gap:4px}
+.chat-close{margin-left:auto;background:var(--surf2);border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.chat-msgs::-webkit-scrollbar{display:none}
+.cmsg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:12px;line-height:1.55;animation:su .25s ease}
+.cmsg.bot{background:var(--surf);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.cmsg.user{background:linear-gradient(135deg,var(--purple),var(--sky));color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.cmsg.typing{background:var(--surf);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;color:var(--sub)}
+.chat-quick{display:flex;gap:6px;padding:8px 14px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.chat-quick::-webkit-scrollbar{display:none}
+.cq{background:var(--surf2);border:1px solid rgba(160,100,255,.35);border-radius:20px;padding:6px 12px;font-size:10px;font-weight:600;color:var(--purple);cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:'Sora',sans-serif}
+.chat-input-row{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--border);flex-shrink:0}
+.chat-inp{flex:1;background:var(--surf2);border:1px solid var(--border);border-radius:20px;padding:10px 14px;font-size:12px;color:var(--text);font-family:'Sora','Noto Sans Devanagari',sans-serif;outline:none}
+.chat-inp:focus{border-color:rgba(160,100,255,.5)}
+.chat-send{background:linear-gradient(135deg,var(--purple),var(--sky));border:none;border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+.vtabs{display:flex;gap:6px;margin-top:11px}
+.vtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 3px;background:var(--surf2);border-radius:12px;border:1.5px solid var(--border);cursor:pointer;transition:all .18s;font-size:10px;color:var(--sub);font-weight:600}
+.vtab .vi{font-size:20px}
+.vtab.active{background:rgba(245,166,35,.1);border-color:var(--gold);color:var(--gold)}
+
+/* ACTION BUTTONS ROW */
+.action-row{display:flex;gap:8px;margin-top:11px}
+.gobtn{flex:1;background:linear-gradient(135deg,var(--gold),var(--orange));color:#07090F;border:none;padding:14px 10px;border-radius:12px;font-size:14px;font-weight:800;font-family:'Sora',sans-serif;cursor:pointer;box-shadow:0 5px 20px rgba(245,166,35,.36);display:flex;align-items:center;justify-content:center;gap:7px}
+.gobtn:active{transform:scale(.99)}
+.mapbtn{background:var(--surf2);color:var(--sky);border:1.5px solid rgba(59,158,255,.3);padding:14px 12px;border-radius:12px;font-size:13px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mapbtn:active{transform:scale(.98)}
+
+/* TRIP GRID — 3 col medium cards */
+.grid-label{padding:8px 20px 8px;font-size:10px;font-weight:700;letter-spacing:2.5px;color:var(--sub);text-transform:uppercase}
+.trip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 6px}
+.trip-grid .wide{grid-column:1/-1}
+.tcard{background:var(--surf);border-radius:15px;padding:12px 11px 11px;border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;min-height:90px;position:relative;overflow:hidden;cursor:pointer;transition:transform .18s,border-color .2s}
+.tcard:hover{transform:translateY(-2px)}
+.tcard::after{content:'';position:absolute;top:-22px;right:-22px;width:66px;height:66px;border-radius:50%;opacity:.07}
+.tcard.c-o{border-color:rgba(255,107,26,.28)}.tcard.c-o::after{background:var(--orange)}.tcard.c-o:hover{border-color:rgba(255,107,26,.55)}
+.tcard.c-g{border-color:rgba(15,217,138,.24)}.tcard.c-g::after{background:var(--jade)}.tcard.c-g:hover{border-color:rgba(15,217,138,.55)}
+.tcard.c-s{border-color:rgba(59,158,255,.22)}.tcard.c-s::after{background:var(--sky)}.tcard.c-s:hover{border-color:rgba(59,158,255,.55)}
+.tcard.c-r{border-color:rgba(255,64,96,.24)}.tcard.c-r::after{background:var(--red)}.tcard.c-r:hover{border-color:rgba(255,64,96,.55)}
+.tcard.c-gold{border-color:rgba(245,166,35,.3)}.tcard.c-gold::after{background:var(--gold)}.tcard.c-gold:hover{border-color:rgba(245,166,35,.6)}
+.tcard.c-p{border-color:rgba(160,100,255,.22)}.tcard.c-p::after{background:var(--purple)}.tcard.c-p:hover{border-color:rgba(160,100,255,.55)}
+.tc-icon{font-size:20px;margin-bottom:6px;line-height:1}
+.tc-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px}
+.tcard.c-o .tc-lbl{color:var(--orange)}.tcard.c-g .tc-lbl{color:var(--jade)}.tcard.c-s .tc-lbl{color:var(--sky)}.tcard.c-r .tc-lbl{color:var(--red)}.tcard.c-gold .tc-lbl{color:var(--gold)}.tcard.c-p .tc-lbl{color:var(--purple)}
+.tc-val{font-size:15px;font-weight:800;color:var(--text);line-height:1.2}
+.tc-sub{font-size:10px;color:var(--sub);margin-top:2px;line-height:1.3}
+.tcard.wide{flex-direction:row;align-items:center;min-height:68px;padding:12px 15px;gap:13px}
+.tcard.wide .tc-icon{font-size:24px;margin-bottom:0;flex-shrink:0}
+.tcard.wide .tc-body{flex:1}
+.tcard.wide .tc-val{font-size:14px}
+.tc-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:9px;font-weight:700;margin-top:4px}
+.pill-g{background:rgba(15,217,138,.14);color:var(--jade);border:1px solid rgba(15,217,138,.28)}
+.pill-r{background:rgba(255,64,96,.13);color:var(--red);border:1px solid rgba(255,64,96,.28)}
+.pill-gold{background:rgba(245,166,35,.13);color:var(--gold);border:1px solid rgba(245,166,35,.3)}
+.pill-s{background:rgba(59,158,255,.13);color:var(--sky);border:1px solid rgba(59,158,255,.28)}
+
+/* ══ LIVE LOCATION PANEL ══ */
+.live-panel{
+  margin:4px 14px 10px;
+  background:linear-gradient(135deg,rgba(15,217,138,.08),rgba(59,158,255,.05));
+  border:1.5px solid rgba(15,217,138,.28);
+  border-radius:18px;
+  padding:14px 16px;
+  position:relative;
+  overflow:hidden;
+}
+.live-panel::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:var(--jade);opacity:.06}
+.lp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lp-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--jade)}
+.lp-dot{width:8px;height:8px;border-radius:50%;background:var(--jade);animation:blink 1.2s infinite;box-shadow:0 0 6px var(--jade)}
+.lp-location{font-size:11px;color:var(--sub);background:var(--surf2);padding:3px 10px;border-radius:20px;border:1px solid var(--border)}
+.lp-town{font-size:18px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.lp-town span{font-size:12px;font-weight:500;color:var(--sub)}
+/* service grid inside live panel */
+.lp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.lp-item{background:rgba(255,255,255,.04);border-radius:11px;padding:9px 6px;text-align:center;cursor:pointer;transition:all .18s;border:1px solid var(--border)}
+.lp-item:hover{background:rgba(255,255,255,.08);border-color:rgba(245,166,35,.3)}
+.lp-item.active-item{background:rgba(15,217,138,.1);border-color:rgba(15,217,138,.35)}
+.lp-emoji{font-size:20px;margin-bottom:4px}
+.lp-name{font-size:9px;font-weight:700;color:var(--text);letter-spacing:.3px}
+.lp-count{font-size:10px;font-weight:800;color:var(--jade);margin-top:2px}
+.lp-footer{margin-top:10px;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--sub)}
+.lp-footer strong{color:var(--jade)}
+
+/* ALERTS */
+.abanner{margin:0 14px 9px;padding:12px 15px;border-radius:16px;display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.5}
+.abanner.info{background:rgba(15,217,138,.07);border:1px solid rgba(15,217,138,.2)}
+.abanner.warn{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.22)}
+.abi{font-size:18px;flex-shrink:0;margin-top:1px}
+.abt{font-weight:700;font-size:12px;margin-bottom:2px}
+.abs{color:var(--sub);font-size:11px}
+.info .abt{color:var(--jade)}.warn .abt{color:var(--gold)}
+
+/* NEARBY */
+.sec{padding:4px 20px 7px;font-size:10px;font-weight:700;letter-spacing:2.5px;color:var(--sub);text-transform:uppercase}
+.nrow{display:flex;gap:8px;padding:0 14px 12px;overflow-x:auto;scrollbar-width:none}
+.nrow::-webkit-scrollbar{display:none}
+.nc{flex-shrink:0;width:106px;background:var(--surf);border-radius:16px;padding:12px 9px;border:1px solid var(--border);cursor:pointer;transition:all .18s;text-align:center}
+.nc:hover{border-color:rgba(245,166,35,.36);transform:translateY(-2px)}
+.ni{font-size:26px;margin-bottom:7px}
+.nn{font-size:11px;font-weight:700}
+.nd{font-size:10px;color:var(--jade);margin-top:3px;font-weight:600}
+.nx{font-size:10px;color:var(--sub);margin-top:1px}
+
+/* ══ NAVIGATE ══ */
+.maparea{position:relative;height:240px;flex-shrink:0;background:#070D1C;overflow:hidden}
+.mapbg{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 29px,rgba(59,158,255,.03) 29px,rgba(59,158,255,.03) 30px),repeating-linear-gradient(90deg,transparent,transparent 29px,rgba(59,158,255,.03) 29px,rgba(59,158,255,.03) 30px)}
+.mapglow{position:absolute;top:50%;left:50%;width:320px;height:70px;background:linear-gradient(90deg,transparent,rgba(245,166,35,.11),rgba(255,107,26,.07),transparent);filter:blur(22px);animation:mg 4s ease-in-out infinite}
+@keyframes mg{0%,100%{transform:translate(-62%,-50%) rotate(-5deg)}50%{transform:translate(-38%,-50%) rotate(-5deg)}}
+
+/* GOOGLE MAPS STYLE ROAD */
+.map-roads{position:absolute;inset:0}
+.road-main{position:absolute;top:50%;left:-5%;width:110%;height:10px;background:linear-gradient(90deg,#1A2840,#243550,#2A3D60,var(--gold),var(--orange),var(--gold),#2A3D60,#1A2840);transform:rotate(-6deg) translateY(-50%);box-shadow:0 0 28px rgba(245,166,35,.25)}
+.road-dash{position:absolute;top:50%;left:0;width:100%;height:2px;background:repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(255,255,255,.15) 20px,rgba(255,255,255,.15) 36px);transform:rotate(-6deg) translateY(-50%)}
+/* side roads */
+.road-side1{position:absolute;top:30%;left:20%;width:35%;height:5px;background:rgba(42,61,96,.8);transform:rotate(40deg)}
+.road-side2{position:absolute;bottom:20%;right:15%;width:30%;height:5px;background:rgba(42,61,96,.8);transform:rotate(-30deg)}
+/* route line overlay */
+.route-line{position:absolute;top:50%;left:5%;width:90%;height:4px;background:linear-gradient(90deg,var(--jade),var(--sky),var(--gold));transform:rotate(-6deg) translateY(-50%);border-radius:2px;box-shadow:0 0 12px rgba(15,217,138,.5);opacity:.8}
+
+.pfrom{position:absolute;bottom:26%;left:6%;font-size:20px;filter:drop-shadow(0 0 8px rgba(15,217,138,.8))}
+.pto{position:absolute;top:16%;right:6%;font-size:24px;filter:drop-shadow(0 0 8px rgba(255,64,96,.8));animation:pf 2s ease-in-out infinite}
+@keyframes pf{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.mcar{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:28px;filter:drop-shadow(0 0 14px rgba(245,166,35,.9));animation:cb 2s ease-in-out infinite;z-index:5}
+@keyframes cb{0%,100%{transform:translate(-50%,-56%) rotate(-2deg)}50%{transform:translate(-50%,-44%) rotate(2deg)}}
+
+/* MAP LABELS */
+.mlabel{position:absolute;background:rgba(7,9,15,.85);border:1px solid var(--border);border-radius:8px;padding:3px 7px;font-size:10px;font-weight:600;backdrop-filter:blur(8px);white-space:nowrap}
+.ml1{top:18%;left:8%;color:var(--jade)}
+.ml2{bottom:18%;right:8%;color:var(--red)}
+.ml3{top:42%;left:18%;color:var(--sub)}
+.ml4{top:22%;right:28%;color:var(--sub)}
+
+.hudspeed{position:absolute;top:12px;left:12px;background:rgba(7,9,15,.93);border:2px solid var(--gold);border-radius:16px;padding:9px 14px;text-align:center;backdrop-filter:blur(18px);min-width:70px}
+.spd{font-size:28px;font-weight:900;color:var(--jade);line-height:1}
+.spd.over{color:var(--red)}
+.spu{font-size:9px;color:var(--sub);letter-spacing:1.5px;margin-top:1px}
+.spl{font-size:10px;color:var(--sub);margin-top:1px}
+.hudeta{position:absolute;top:12px;right:12px;background:rgba(7,9,15,.9);border:1px solid var(--border);border-radius:16px;padding:9px 12px;text-align:center;backdrop-filter:blur(16px)}
+.etat{font-size:18px;font-weight:800;color:var(--gold)}
+.etal{font-size:10px;color:var(--sub)}
+.hudbottom{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:7px}
+.hwx{background:rgba(7,9,15,.86);border:1px solid var(--border);border-radius:11px;padding:6px 11px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(12px)}
+.hwx span{font-size:14px}.hwx p{font-size:11px;font-weight:600}
+.htf{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.26);border-radius:11px;padding:6px 11px;backdrop-filter:blur(10px)}
+.htf p{font-size:11px;color:var(--gold);font-weight:600}
+
+/* ROUTE BAR */
+.routebar{margin:11px 14px 0;background:var(--surf);border-radius:18px;padding:14px;border:1px solid var(--border)}
+.rbcities{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.rbcity{font-size:13px;font-weight:700}
+.rbarrow{flex:1;text-align:center;font-size:11px;color:var(--gold)}
+.rbm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rbmi{background:var(--surf2);border-radius:10px;padding:8px 4px;text-align:center}
+.rbmv{font-size:13px;font-weight:800;color:var(--gold)}
+.rbml{font-size:9px;color:var(--sub);margin-top:1px}
+
+/* SPEED ALERT */
+.spal{margin:10px 14px 0;background:rgba(255,64,96,.08);border:1.5px solid rgba(255,64,96,.36);border-radius:16px;padding:12px 14px;display:flex;gap:11px;align-items:center;animation:da 1s ease-in-out infinite}
+@keyframes da{0%,100%{border-color:rgba(255,64,96,.3)}50%{border-color:rgba(255,64,96,.8)}}
+.spal-icon{font-size:24px}
+.spal-title{font-size:13px;font-weight:800;color:var(--red)}
+.spal-sub{font-size:11px;color:var(--sub);margin-top:1px}
+
+/* ══ LIVE LOCATION SCREEN ══ */
+#live-loc .ll-header{padding:14px 20px 10px;flex-shrink:0}
+.ll-header h2{font-size:20px;font-weight:800} .ll-header h2 span{color:var(--jade)}
+.ll-header p{font-size:11px;color:var(--sub);margin-top:4px}
+
+.ll-map{height:180px;background:#070D1C;border-radius:18px;margin:0 14px 12px;overflow:hidden;position:relative;border:1px solid var(--border)}
+.ll-map .mapbg{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 24px,rgba(59,158,255,.04) 24px,rgba(59,158,255,.04) 25px),repeating-linear-gradient(90deg,transparent,transparent 24px,rgba(59,158,255,.04) 24px,rgba(59,158,255,.04) 25px)}
+.ll-pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);font-size:36px;filter:drop-shadow(0 0 16px rgba(15,217,138,.9));animation:pf 1.8s ease-in-out infinite;z-index:5}
+.ll-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px;border:2px solid rgba(15,217,138,.4);border-radius:50%;animation:ring 2s ease-out infinite}
+.ll-ring2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90px;height:90px;border:1px solid rgba(15,217,138,.2);border-radius:50%;animation:ring 2s ease-out infinite .5s}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.ll-town-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(7,9,15,.9);border:1px solid rgba(15,217,138,.3);border-radius:10px;padding:5px 14px;font-size:12px;font-weight:700;color:var(--jade);white-space:nowrap;backdrop-filter:blur(10px)}
+
+/* Location detail card */
+.ll-card{margin:0 14px 10px;background:var(--surf);border-radius:18px;padding:16px;border:1.5px solid rgba(15,217,138,.22)}
+.ll-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ll-town-name{font-size:19px;font-weight:800;color:var(--text)}
+.ll-dist{font-size:11px;color:var(--jade);font-weight:600;background:rgba(15,217,138,.1);padding:4px 10px;border-radius:20px;border:1px solid rgba(15,217,138,.25)}
+.ll-services{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ll-svc{background:var(--surf2);border-radius:13px;padding:11px 8px;text-align:center;cursor:pointer;transition:all .18s;border:1px solid var(--border)}
+.ll-svc:hover{border-color:rgba(245,166,35,.38);background:rgba(245,166,35,.07)}
+.ll-svc.has-items{border-color:rgba(15,217,138,.28);background:rgba(15,217,138,.06)}
+.lls-icon{font-size:22px;margin-bottom:5px}
+.lls-name{font-size:10px;font-weight:700;color:var(--text)}
+.lls-cnt{font-size:11px;font-weight:800;color:var(--jade);margin-top:2px}
+.lls-na{font-size:9px;color:var(--sub);margin-top:2px}
+
+/* local listings */
+.ll-list{margin:0 14px 10px}
+.ll-list-title{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:2px;text-transform:uppercase;padding:0 0 8px}
+.ll-listing{background:var(--surf);border-radius:14px;padding:12px 14px;border:1px solid var(--border);margin-bottom:7px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .18s}
+.ll-listing:hover{border-color:rgba(245,166,35,.3)}
+.ll-l-icon{font-size:26px;flex-shrink:0}
+.ll-l-name{font-size:13px;font-weight:700}
+.ll-l-info{font-size:11px;color:var(--sub);margin-top:2px}
+.ll-l-dist{margin-left:auto;font-size:11px;font-weight:700;color:var(--jade);flex-shrink:0}
+
+/* ══ LANGUAGE (5 langs) ══ */
+.lhead{padding:16px 20px 12px;flex-shrink:0}
+.lhead h2{font-size:21px;font-weight:800} .lhead h2 span{color:var(--gold)}
+.lhead p{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.5}
+.lang5-grid{display:flex;flex-direction:column;gap:9px;padding:0 14px 12px}
+.l5{background:var(--surf);border-radius:16px;padding:16px 18px;border:1.5px solid var(--border);cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:14px}
+.l5:hover{border-color:rgba(245,166,35,.3)}
+.l5.sel{background:rgba(245,166,35,.09);border-color:var(--gold)}
+.l5.sel .l5-name{color:var(--gold)}
+.l5-emoji{font-size:28px;flex-shrink:0}
+.l5-info{flex:1}
+.l5-name{font-size:15px;font-weight:700;transition:color .18s}
+.l5-native{font-size:13px;color:var(--sub);margin-top:2px}
+.l5-speakers{font-size:11px;color:var(--sub);margin-top:3px;background:var(--surf2);display:inline-block;padding:2px 9px;border-radius:20px;border:1px solid var(--border)}
+.l5-check{font-size:22px;opacity:0;flex-shrink:0}
+.l5.sel .l5-check{opacity:1}
+.lsave{margin:4px 14px 8px;width:calc(100% - 28px);background:linear-gradient(135deg,var(--gold),var(--orange));color:#07090F;border:none;padding:15px;border-radius:13px;font-size:15px;font-weight:800;font-family:'Sora',sans-serif;cursor:pointer;box-shadow:0 6px 22px rgba(245,166,35,.36)}
+
+/* ══ PLANS ══ */
+.plhead{padding:16px 20px 12px;flex-shrink:0}
+.plhead h1{font-size:22px;font-weight:800}.plhead p{font-size:12px;color:var(--sub);margin-top:4px}
+.pcard{margin:0 14px 10px;background:var(--surf);border-radius:22px;padding:20px;border:1.5px solid var(--border);position:relative;overflow:hidden;cursor:pointer}
+.pcard.rec{border-color:var(--orange)}.pcard.prem{border-color:rgba(245,166,35,.48)}
+.rectag{position:absolute;top:-1px;right:16px;background:linear-gradient(135deg,var(--gold),var(--orange));color:#07090F;font-size:10px;font-weight:800;padding:4px 12px;border-radius:0 0 9px 9px}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:13px}
+.pname{font-size:17px;font-weight:800}
+.pprice .amt{font-size:26px;font-weight:900}
+.pprice .per{font-size:11px;color:var(--sub)}
+.free-c .amt{color:var(--jade)}.rec .amt{color:var(--orange)}.prem .amt{color:var(--gold)}
+.pfeats{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.pf{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--text)}
+.pf.off{color:var(--sub)}
+.pfi{font-size:13px;width:17px;text-align:center;flex-shrink:0}
+.pbtn{width:100%;padding:13px;border-radius:11px;border:none;font-size:13px;font-weight:800;font-family:'Sora',sans-serif;cursor:pointer}
+.free-c .pbtn{background:var(--faint);color:var(--text);border:1px solid var(--border)}
+.rec .pbtn{background:linear-gradient(135deg,var(--orange),#CC4400);color:#fff;box-shadow:0 4px 14px rgba(255,107,26,.35)}
+.prem .pbtn{background:linear-gradient(135deg,var(--gold),var(--orange));color:#07090F;box-shadow:0 4px 14px rgba(245,166,35,.34)}
+
+/* ══ BOTTOM NAV ══ */
+.bnav{height:72px;flex-shrink:0;background:rgba(9,12,20,.97);backdrop-filter:blur(24px);border-top:1px solid var(--border);display:flex;align-items:center;z-index:20;padding:0 4px 6px}
+.nvi{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;cursor:pointer;transition:all .18s;border-radius:12px}
+.nvi:active{background:rgba(255,255,255,.04)}
+.nvic{font-size:20px;transition:filter .2s}
+.nvil{font-size:9px;color:var(--sub);font-weight:600}
+.nvi.active .nvil{color:var(--gold)}
+.nvi.active .nvic{filter:drop-shadow(0 0 6px var(--gold))}
+
+/* SOS */
+.sos{position:absolute;bottom:84px;right:12px;width:50px;height:50px;background:linear-gradient(135deg,var(--red),#990020);border-radius:50%;border:none;display:none;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;z-index:30;box-shadow:0 4px 18px rgba(255,64,96,.5);font-size:10px;font-weight:900;color:#fff;font-family:'Sora',sans-serif;animation:sp 2.5s ease-in-out infinite}
+@keyframes sp{0%,100%{box-shadow:0 4px 18px rgba(255,64,96,.46)}50%{box-shadow:0 4px 38px rgba(255,64,96,.8)}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="sbar">
+    <div class="stime" id="clk">9:41 AM</div>
+    <div class="sicons">📶 📡 🔋</div>
+  </div>
+
+  <!-- ═══ SPLASH ═══ -->
+  <div id="splash" class="screen active" style="padding-bottom:0">
+    <div class="sp-orb">🛣️</div>
+    <div class="sp-title">SAFAR</div>
+    <div class="sp-eng">Smart Assisted Future Automotive Route</div>
+    <div class="sp-hin">सफर — हर राह, हर भाषा में</div>
+    <div class="sp-line"></div>
+    <div class="flag"><div></div><div></div><div></div></div>
+    <button class="sp-btn" onclick="go('home')">🚀 शुरू करें &nbsp;·&nbsp; Start</button>
+    <div class="sp-ver">v5.0 · भारत के लिए · Top 5 Languages</div>
+  </div>
+
+  <!-- ═══ HOME ═══ -->
+  <div id="home" class="screen">
+    <div class="topbar">
+      <div class="logo">SAFAR</div>
+      <div class="ppill" onclick="go('plans')">👑 Premium</div>
+    </div>
+    <div class="greet">
+      <div class="greet-title">नमस्ते! 🙏 <span>कहाँ जाना है?</span></div>
+      <div class="greet-sub"><div class="ldot"></div>GPS चालू · मौसम ठीक · रास्ता साफ़</div>
+    </div>
+
+    <!-- ROUTE SEARCH -->
+    <div class="sc">
+      <div class="ri">
+        <div class="rdot from"></div>
+        <input type="text" placeholder="कहाँ से? From..." value="Gangaur, Madhubani">
+        <div class="rswap" onclick="swapR()">⇅</div>
+      </div>
+      <div class="ri">
+        <div class="rdot to"></div>
+        <input type="text" placeholder="कहाँ जाना है? To..." value="Darbhanga">
+      </div>
+      <div class="vtabs">
+        <div class="vtab active" onclick="selV(this,'🏍️')"><div class="vi">🏍️</div>Bike</div>
+        <div class="vtab" onclick="selV(this,'🚗')"><div class="vi">🚗</div>Car</div>
+        <div class="vtab" onclick="selV(this,'⚡')"><div class="vi">⚡</div>EV</div>
+        <div class="vtab" onclick="selV(this,'🚛')"><div class="vi">🚛</div>Truck</div>
+        <div class="vtab" onclick="selV(this,'🚐')"><div class="vi">🚐</div>Bus</div>
+      </div>
+      <div class="action-row">
+        <button class="gobtn" onclick="go('navigate')">🧭 Navigate</button>
+        <button class="mapbtn" onclick="go('navigate')">🗺️ Map View</button>
+      </div>
+    </div>
+
+    <!-- TRIP INFO CARDS — 3 col medium -->
+    <div class="grid-label">📊 Trip Overview</div>
+    <div class="trip-grid">
+      <div class="tcard c-o">
+        <div class="tc-icon">🛣️</div>
+        <div><div class="tc-lbl">दूरी</div><div class="tc-val">~67 KM</div><div class="tc-sub">Total distance</div></div>
+      </div>
+      <div class="tcard c-g">
+        <div class="tc-icon">⏱️</div>
+        <div><div class="tc-lbl">समय</div><div class="tc-val">~2 Hrs</div><div class="tc-sub">Normal speed</div></div>
+      </div>
+      <div class="tcard c-s">
+        <div class="tc-icon">🏎️</div>
+        <div><div class="tc-lbl">Safe Speed</div><div class="tc-val">40–60</div><div class="tc-sub">KM/H best</div></div>
+      </div>
+      <div class="tcard c-s wide" onclick="go('navigate')">
+        <div class="tc-icon">🚦</div>
+        <div class="tc-body"><div class="tc-lbl">Traffic Status</div><div class="tc-val">बिल्कुल साफ़!</div><div class="tc-sub">पूरे रास्ते पर कोई जाम नहीं — अभी निकलो</div></div>
+        <div><div class="tc-pill pill-g">✅ Clear</div></div>
+      </div>
+      <div class="tcard c-r">
+        <div class="tc-icon">🌧️</div>
+        <div><div class="tc-lbl">Rain Alert</div><div class="tc-val">5:00 PM</div><div class="tc-sub">Darbhanga में</div><div class="tc-pill pill-r">⚠️ सावधान</div></div>
+      </div>
+      <div class="tcard c-gold">
+        <div class="tc-icon">💰</div>
+        <div><div class="tc-lbl">Toll Booth</div><div class="tc-val">आगे है</div><div class="tc-sub">FASTag ready</div><div class="tc-pill pill-gold">💳 FASTag</div></div>
+      </div>
+      <div class="tcard c-p">
+        <div class="tc-icon">⛽</div>
+        <div><div class="tc-lbl">Petrol Pump</div><div class="tc-val">3.2 KM</div><div class="tc-sub">Live rate on site</div></div>
+      </div>
+    </div>
+
+    <!-- ★ LIVE LOCATION PANEL — PROMINENT ★ -->
+    <div class="grid-label">📍 Live Location Update</div>
+    <div class="live-panel">
+      <div class="lp-header">
+        <div class="lp-title"><div class="lp-dot"></div>अभी आप यहाँ हैं</div>
+        <div class="lp-location">📍 Live GPS</div>
+      </div>
+      <div class="lp-town">Benipatti, Madhubani <span>· Madhubani जिला</span></div>
+      <div class="lp-grid">
+        <div class="lp-item active-item"><div class="lp-emoji">🏨</div><div class="lp-name">Hotel</div><div class="lp-count">4 nearby</div></div>
+        <div class="lp-item active-item"><div class="lp-emoji">🍽️</div><div class="lp-name">Dhaba</div><div class="lp-count">7 nearby</div></div>
+        <div class="lp-item active-item"><div class="lp-emoji">⛽</div><div class="lp-name">Petrol</div><div class="lp-count">2 nearby</div></div>
+        <div class="lp-item active-item"><div class="lp-emoji">🏥</div><div class="lp-name">Hospital</div><div class="lp-count">1 nearby</div></div>
+        <div class="lp-item"><div class="lp-emoji">🛒</div><div class="lp-name">Dukan</div><div class="lp-count">12 nearby</div></div>
+        <div class="lp-item"><div class="lp-emoji">🏦</div><div class="lp-name">ATM</div><div class="lp-count">3 nearby</div></div>
+        <div class="lp-item"><div class="lp-emoji">⚡</div><div class="lp-name">EV Point</div><div class="lp-count">1 nearby</div></div>
+        <div class="lp-item"><div class="lp-emoji">🚔</div><div class="lp-name">Police</div><div class="lp-count">1 nearby</div></div>
+      </div>
+      <div class="lp-footer">🔄 Auto-update: <strong>हर जगह बदलते ही update होगा</strong> · Google Listed places only</div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="abanner info">
+      <div class="abi">✅</div>
+      <div><div class="abt">अभी निकलो — रास्ता साफ़ है!</div><div class="abs">Gangaur → Darbhanga — traffic नहीं, मौसम ठीक है।</div></div>
+    </div>
+    <div class="abanner warn">
+      <div class="abi">⚠️</div>
+      <div><div class="abt">शाम 5:00 PM बारिश संभव</div><div class="abs">जल्दी निकलें या 7:00 PM के बाद जाएं।</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ NAVIGATE (Map View) ═══ -->
+  <div id="navigate" class="screen">
+    <!-- GOOGLE MAPS STYLE MAP -->
+    <div class="maparea">
+      <div class="mapbg"></div>
+      <div class="mapglow"></div>
+      <div class="map-roads">
+        <div class="road-main"></div>
+        <div class="road-dash"></div>
+        <div class="road-side1"></div>
+        <div class="road-side2"></div>
+        <div class="route-line"></div>
+      </div>
+      <div class="mlabel ml1">📍 Gangaur</div>
+      <div class="mlabel ml2">🎯 Darbhanga</div>
+      <div class="mlabel ml3">Benipatti</div>
+      <div class="mlabel ml4">Jainagar</div>
+      <div class="pfrom">📍</div>
+      <div class="mcar" id="mcar">🏍️</div>
+      <div class="pto">🎯</div>
+      <div class="hudspeed">
+        <div class="spd" id="spd">44</div>
+        <div class="spu">KM/H</div>
+        <div class="spl">Limit: 60</div>
+      </div>
+      <div class="hudeta">
+        <div class="etat" id="eta-t">11:09 AM</div>
+        <div class="etal">पहुँचने का समय</div>
+      </div>
+      <div class="hudbottom">
+        <div class="hwx"><span>☀️</span><p>33°C · Clear</p></div>
+        <div class="htf"><p>🟡 8 KM पर भीड़</p></div>
+      </div>
+    </div>
+
+    <div class="routebar">
+      <div class="rbcities">
+        <div class="rbcity">Gangaur</div>
+        <div class="rbarrow">━━ 🏍️ ━━▶</div>
+        <div class="rbcity">Darbhanga</div>
+      </div>
+      <div class="rbm">
+        <div class="rbmi"><div class="rbmv">33 KM</div><div class="rbml">बचा है</div></div>
+        <div class="rbmi"><div class="rbmv">1:28</div><div class="rbml">घंटे बाकी</div></div>
+        <div class="rbmi"><div class="rbmv">60</div><div class="rbml">Max KM/H</div></div>
+        <div class="rbmi"><div class="rbmv">2 ⛽</div><div class="rbml">Pumps ahead</div></div>
+      </div>
+    </div>
+
+    <div class="spal" id="spw" style="display:none">
+      <div class="spal-icon">🚨</div>
+      <div><div class="spal-title">Speed Limit पार! धीरे चलाओ!</div><div class="spal-sub">बहुत तेज़ — Safe रहो!</div></div>
+    </div>
+
+    <!-- LIVE LOCATION ON ROUTE -->
+    <div class="grid-label" style="margin-top:8px">📍 अभी — Benipatti में</div>
+    <div class="live-panel" style="margin:0 14px 10px">
+      <div class="lp-header">
+        <div class="lp-title"><div class="lp-dot"></div>Benipatti, Madhubani</div>
+        <div class="lp-location">On Route</div>
+      </div>
+      <div class="lp-grid">
+        <div class="lp-item active-item"><div class="lp-emoji">⛽</div><div class="lp-name">Petrol</div><div class="lp-count">2 nearby</div></div>
+        <div class="lp-item active-item"><div class="lp-emoji">🍽️</div><div class="lp-name">Dhaba</div><div class="lp-count">5 nearby</div></div>
+        <div class="lp-item active-item"><div class="lp-emoji">🏥</div><div class="lp-name">Hospital</div><div class="lp-count">1 nearby</div></div>
+        <div class="lp-item"><div class="lp-emoji">🛒</div><div class="lp-name">Dukan</div><div class="lp-count">8 nearby</div></div>
+      </div>
+    </div>
+
+    <div class="abanner warn" style="margin-top:2px">
+      <div class="abi">🚦</div>
+      <div><div class="abt">8 KM आगे — Jainagar Chowk पर भीड़!</div><div class="abs">Right side alternate route लो — 4 मिनट बचेगा।</div></div>
+    </div>
+
+    <div class="grid-label">आगे का रास्ता</div>
+    <div class="trip-grid">
+      <div class="tcard c-o"><div class="tc-icon">⛽</div><div><div class="tc-lbl">Petrol Pump</div><div class="tc-val">3.2 KM</div><div class="tc-sub">Right · Live rate</div></div></div>
+      <div class="tcard c-r"><div class="tc-icon">🛑</div><div><div class="tc-lbl">Speed Breaker</div><div class="tc-val">4.5 KM</div><div class="tc-sub">Slow down!</div></div></div>
+      <div class="tcard c-s"><div class="tc-icon">👮</div><div><div class="tc-lbl">Checkpost</div><div class="tc-val">18 KM</div><div class="tc-sub">Premium alert</div></div></div>
+      <div class="tcard c-g wide"><div class="tc-icon">🏥</div><div class="tc-body"><div class="tc-lbl">Nearest Hospital</div><div class="tc-val">7.1 KM — Left</div><div class="tc-sub">Emergency always free · Call 108</div></div><div><div class="tc-pill pill-g">🆓 Free</div></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ LIVE LOCATION SCREEN ═══ -->
+  <div id="live-loc" class="screen">
+    <div class="ll-header">
+      <h2>📍 <span>Live Location</span></h2>
+      <p>जहाँ भी पहुँचो — वहाँ की पूरी जानकारी</p>
+    </div>
+
+    <div class="ll-map">
+      <div class="mapbg"></div>
+      <div class="ll-ring"></div>
+      <div class="ll-ring2"></div>
+      <div class="ll-pin">📍</div>
+      <div class="ll-town-label">📍 Benipatti, Madhubani</div>
+    </div>
+
+    <div class="ll-card">
+      <div class="ll-card-top">
+        <div class="ll-town-name">Benipatti</div>
+        <div class="ll-dist">Madhubani District</div>
+      </div>
+      <div class="ll-services">
+        <div class="ll-svc has-items" onclick="showList('hotel')"><div class="lls-icon">🏨</div><div class="lls-name">Hotel</div><div class="lls-cnt">4 listed</div></div>
+        <div class="ll-svc has-items" onclick="showList('dhaba')"><div class="lls-icon">🍽️</div><div class="lls-name">Dhaba</div><div class="lls-cnt">7 listed</div></div>
+        <div class="ll-svc has-items" onclick="showList('petrol')"><div class="lls-icon">⛽</div><div class="lls-name">Petrol</div><div class="lls-cnt">2 listed</div></div>
+        <div class="ll-svc has-items" onclick="showList('hospital')"><div class="lls-icon">🏥</div><div class="lls-name">Hospital</div><div class="lls-cnt">1 listed</div></div>
+        <div class="ll-svc" onclick="showList('shop')"><div class="lls-icon">🛒</div><div class="lls-name">Dukan</div><div class="lls-cnt">12 listed</div></div>
+        <div class="ll-svc" onclick="showList('atm')"><div class="lls-icon">🏦</div><div class="lls-name">ATM/Bank</div><div class="lls-cnt">3 listed</div></div>
+        <div class="ll-svc" onclick="showList('ev')"><div class="lls-icon">⚡</div><div class="lls-name">EV Point</div><div class="lls-cnt">1 listed</div></div>
+        <div class="ll-svc" onclick="showList('police')"><div class="lls-icon">🚔</div><div class="lls-name">Police</div><div class="lls-cnt">1 nearby</div></div>
+      </div>
+    </div>
+
+    <!-- DYNAMIC LISTINGS -->
+    <div class="ll-list" id="ll-listings">
+      <div class="ll-list-title">🏨 Hotels in Benipatti</div>
+      <div class="ll-listing"><div class="ll-l-icon">🏨</div><div><div class="ll-l-name">Hotel Madhubani Palace</div><div class="ll-l-info">Google Listed · Open Now</div></div><div class="ll-l-dist">0.3 KM</div></div>
+      <div class="ll-listing"><div class="ll-l-icon">🏨</div><div><div class="ll-l-name">Shiv Lodge</div><div class="ll-l-info">Google Listed · Open Now</div></div><div class="ll-l-dist">0.6 KM</div></div>
+      <div class="ll-listing"><div class="ll-l-icon">🏨</div><div><div class="ll-l-name">Pawan Guest House</div><div class="ll-l-info">Google Listed · Open Now</div></div><div class="ll-l-dist">1.1 KM</div></div>
+      <div class="ll-listing"><div class="ll-l-icon">🏨</div><div><div class="ll-l-name">Laxmi Hotel</div><div class="ll-l-info">Google Listed · Open Now</div></div><div class="ll-l-dist">1.4 KM</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ LANGUAGE (5 only) ═══ -->
+  <div id="language" class="screen">
+    <div class="lhead">
+      <h2>🌐 <span>भाषा</span> चुनें</h2>
+      <p>India की Top 5 सबसे ज़्यादा बोली जाने वाली भाषाएं — अपनी चुनो</p>
+    </div>
+    <div class="lang5-grid">
+      <div class="l5 sel" onclick="tl5(this)">
+        <div class="l5-emoji">🟠</div>
+        <div class="l5-info">
+          <div class="l5-name">Hindi · हिन्दी</div>
+          <div class="l5-native">हिन्दी — Devanagari Script</div>
+          <div class="l5-speakers">52 crore+ बोलने वाले</div>
+        </div>
+        <div class="l5-check">✅</div>
+      </div>
+      <div class="l5 sel" onclick="tl5(this)">
+        <div class="l5-emoji">🟢</div>
+        <div class="l5-info">
+          <div class="l5-name">English · अंग्रेज़ी</div>
+          <div class="l5-native">English — Latin Script</div>
+          <div class="l5-speakers">12 crore+ speakers</div>
+        </div>
+        <div class="l5-check">✅</div>
+      </div>
+      <div class="l5" onclick="tl5(this)">
+        <div class="l5-emoji">🔵</div>
+        <div class="l5-info">
+          <div class="l5-name">Bengali · বাংলা</div>
+          <div class="l5-native">বাংলা — Bengali Script</div>
+          <div class="l5-speakers">10 crore+ बोलने वाले</div>
+        </div>
+        <div class="l5-check">✅</div>
+      </div>
+      <div class="l5" onclick="tl5(this)">
+        <div class="l5-emoji">🟡</div>
+        <div class="l5-info">
+          <div class="l5-name">Telugu · తెలుగు</div>
+          <div class="l5-native">తెలుగు — Telugu Script</div>
+          <div class="l5-speakers">9.5 crore+ बोलने वाले</div>
+        </div>
+        <div class="l5-check">✅</div>
+      </div>
+      <div class="l5" onclick="tl5(this)">
+        <div class="l5-emoji">🟠</div>
+        <div class="l5-info">
+          <div class="l5-name">Marathi · मराठी</div>
+          <div class="l5-native">मराठी — Devanagari Script</div>
+          <div class="l5-speakers">8.3 crore+ बोलने वाले</div>
+        </div>
+        <div class="l5-check">✅</div>
+      </div>
+    </div>
+    <button class="lsave" onclick="go('home')">✅ भाषा Save करें — Continue</button>
+  </div>
+
+  <!-- ═══ PLANS ═══ -->
+  <div id="plans" class="screen">
+    <div class="plhead"><h1>💎 SAFAR Plans</h1><p>सही plan चुनो — सफर आसान करो</p></div>
+    <div class="pcard free-c">
+      <div class="ptop"><div class="pname">🆓 Free</div><div class="pprice"><div class="amt">₹0</div><div class="per">हमेशा के लिए</div></div></div>
+      <div class="pfeats">
+        <div class="pf"><span class="pfi">✅</span>Basic route + distance</div>
+        <div class="pf"><span class="pfi">✅</span>3 petrol pumps nearby</div>
+        <div class="pf"><span class="pfi">✅</span>Basic speed alert</div>
+        <div class="pf"><span class="pfi">✅</span>Hindi + English only</div>
+        <div class="pf off"><span class="pfi">🔒</span>Live location updates</div>
+        <div class="pf off"><span class="pfi">🔒</span>Live traffic · Weather</div>
+      </div>
+      <button class="pbtn">शुरू करो — Free</button>
+    </div>
+    <div class="pcard rec">
+      <div class="rectag">⭐ BEST VALUE</div>
+      <div class="ptop"><div class="pname">🔥 Smart</div><div class="pprice"><div class="amt">₹49</div><div class="per">/ महीना</div></div></div>
+      <div class="pfeats">
+        <div class="pf"><span class="pfi">✅</span>सब Free features +</div>
+        <div class="pf"><span class="pfi">📍</span>Live location place updates</div>
+        <div class="pf"><span class="pfi">🚦</span>Live traffic + Weather</div>
+        <div class="pf"><span class="pfi">👨‍👩‍👧</span>Family live tracking</div>
+        <div class="pf"><span class="pfi">🌐</span>Top 5 Indian languages</div>
+        <div class="pf off"><span class="pfi">🔒</span>AI Voice · Police alert · SOS</div>
+      </div>
+      <button class="pbtn buy-btn" onclick="showBuyModal('Smart','49')">🛒 Buy Now — ₹49/माह</button>
+    </div>
+    <div class="pcard prem">
+      <div class="ptop"><div class="pname">👑 Premium</div><div class="pprice"><div class="amt">₹149</div><div class="per">/ महीना</div></div></div>
+      <div class="pfeats">
+        <div class="pf"><span class="pfi">✅</span>सब Smart features +</div>
+        <div class="pf"><span class="pfi">🎙️</span>AI Voice (Hindi + Regional)</div>
+        <div class="pf"><span class="pfi">🆘</span>SOS Emergency button</div>
+        <div class="pf"><span class="pfi">👮</span>Police checkpost alert</div>
+        <div class="pf"><span class="pfi">📴</span>Offline maps</div>
+        <div class="pf"><span class="pfi">🏙️</span>Smart City integration</div>
+        <div class="pf"><span class="pfi">🛣️</span>Pothole + Road alerts</div>
+        <div class="pf"><span class="pfi">💳</span>FASTag toll integration</div>
+      </div>
+      <button class="pbtn buy-btn" onclick="showBuyModal('Premium','149')">🛒 Buy Now — ₹149/माह</button>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+
+  <!-- BOTTOM NAV — 5 items -->
+  <nav class="bnav" id="bnav" style="display:none">
+    <div class="nvi active" id="nv-home"     onclick="go('home');    sn('home')"    ><div class="nvic">🏠</div><div class="nvil">होम</div></div>
+    <div class="nvi"        id="nv-navigate" onclick="go('navigate');sn('navigate')"><div class="nvic">🗺️</div><div class="nvil">Map</div></div>
+    <div class="nvi"        id="nv-live-loc" onclick="go('live-loc');sn('live-loc')"><div class="nvic">📍</div><div class="nvil">Live</div></div>
+    <div class="nvi"        id="nv-language" onclick="go('language');sn('language')"><div class="nvic">🌐</div><div class="nvil">भाषा</div></div>
+    <div class="nvi"        id="nv-plans"    onclick="go('plans');   sn('plans')"   ><div class="nvic">💎</div><div class="nvil">Plans</div></div>
+  </nav>
+
+  <button class="sos" id="sos">🆘<br>SOS</button>
+
+  <!-- BUY MODAL -->
+  <div class="buy-modal-overlay" id="buyModal">
+    <div class="buy-modal">
+      <div class="bm-handle"></div>
+      <div class="bm-title">💳 Payment करें — <span id="bm-plan">Smart</span></div>
+      <div class="bm-sub" id="bm-amount">₹49/महीना · Auto-renew · Cancel anytime</div>
+      <div class="bm-methods">
+        <div class="bm-method" onclick="selectPay(this)">
+          <div class="bmi">📱</div>
+          <div><div>UPI / GPay / PhonePe</div><div class="bmd">तुरंत payment · सबसे popular</div></div>
+        </div>
+        <div class="bm-method" onclick="selectPay(this)">
+          <div class="bmi">💳</div>
+          <div><div>Debit / Credit Card</div><div class="bmd">Visa, Mastercard, RuPay</div></div>
+        </div>
+        <div class="bm-method" onclick="selectPay(this)">
+          <div class="bmi">🏦</div>
+          <div><div>Net Banking</div><div class="bmd">All major banks supported</div></div>
+        </div>
+      </div>
+      <button class="bm-pay" onclick="confirmPay()">✅ Confirm &amp; Pay</button>
+      <button class="bm-cancel" onclick="closeBuyModal()">Cancel</button>
+      <div class="bm-secure">🔒 100% Secure · Razorpay · SSL Encrypted</div>
+    </div>
+  </div>
+
+  <!-- AI CHATBOT FAB -->
+  <button class="chat-fab" id="chatFab" onclick="openChat()" style="display:none">
+    🤖<div class="chat-badge">!</div>
+  </button>
+
+  <!-- AI CHATBOT PANEL -->
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-topbar">
+      <div class="chat-avatar">🤖</div>
+      <div class="chat-info">
+        <div class="chat-name">SAFAR AI Assistant</div>
+        <div class="chat-status"><span style="width:6px;height:6px;border-radius:50%;background:var(--jade);display:inline-block"></span> Online · Hindi/English</div>
+      </div>
+      <button class="chat-close" onclick="closeChat()">✕</button>
+    </div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="cmsg bot">नमस्ते! 🙏 मैं SAFAR AI हूं।<br><br>आपकी कैसे मदद करूं? आप हिंदी या English में लिख सकते हैं।</div>
+    </div>
+    <div class="chat-quick" id="chatQuick">
+      <button class="cq" onclick="quickMsg('Plan upgrade karna hai')">💎 Plan Upgrade</button>
+      <button class="cq" onclick="quickMsg('Payment fail ho gaya')">💳 Payment Issue</button>
+      <button class="cq" onclick="quickMsg('App ki problem batao')">🐛 App Problem</button>
+      <button class="cq" onclick="quickMsg('Refund chahiye')">💰 Refund</button>
+      <button class="cq" onclick="quickMsg('Map kaam nahi kar raha')">🗺️ Map Issue</button>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-inp" id="chatInp" placeholder="Apna sawaal likhein..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="chat-send" onclick="sendMsg()">&#10148;</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* 12-HOUR CLOCK */
+function fmt12(){
+  const n=new Date();let h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');
+  const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m+' '+ap;
+}
+document.getElementById('clk').textContent=fmt12();
+setInterval(()=>document.getElementById('clk').textContent=fmt12(),30000);
+
+/* ETA */
+function etaFmt(){
+  const n=new Date();n.setMinutes(n.getMinutes()+88);
+  let h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');
+  const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m+' '+ap;
+}
+const etaEl=document.getElementById('eta-t');if(etaEl)etaEl.textContent=etaFmt();
+
+/* NAVIGATION */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const show=id!=='splash';
+  document.getElementById('bnav').style.display=show?'flex':'none';
+  const s=document.getElementById('sos');s.style.display=show?'flex':'none';
+}
+function sn(id){
+  document.querySelectorAll('.nvi').forEach(n=>n.classList.remove('active'));
+  const e=document.getElementById('nv-'+id);if(e)e.classList.add('active');
+}
+function selV(el,ic){
+  document.querySelectorAll('.vtab').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mcar').textContent=ic;
+}
+function swapR(){
+  const i=document.querySelectorAll('.ri input');
+  const t=i[0].value;i[0].value=i[1].value;i[1].value=t;
+}
+function tl5(el){el.classList.toggle('sel')}
+
+/* LIVE LISTINGS */
+const listings={
+  hotel:[{n:'Hotel Madhubani Palace',i:'🏨',d:'0.3 KM'},{n:'Shiv Lodge',i:'🏨',d:'0.6 KM'},{n:'Pawan Guest House',i:'🏨',d:'1.1 KM'},{n:'Laxmi Hotel',i:'🏨',d:'1.4 KM'}],
+  dhaba:[{n:'Sharma Dhaba',i:'🍽️',d:'0.2 KM'},{n:'Maa Vaishno Bhojnalaya',i:'🍽️',d:'0.5 KM'},{n:'Highway Dhaba',i:'🍽️',d:'0.9 KM'},{n:'Shiv Prasad Dhaba',i:'🍽️',d:'1.2 KM'}],
+  petrol:[{n:'HP Petrol Pump',i:'⛽',d:'0.4 KM'},{n:'Indian Oil Station',i:'⛽',d:'1.8 KM'}],
+  hospital:[{n:'PHC Benipatti',i:'🏥',d:'0.7 KM'}],
+  shop:[{n:'Kirana Dukan — Ramji',i:'🛒',d:'0.1 KM'},{n:'Medical Store',i:'💊',d:'0.3 KM'},{n:'Hardware Store',i:'🔧',d:'0.6 KM'}],
+  atm:[{n:'SBI ATM',i:'🏦',d:'0.3 KM'},{n:'PNB Bank',i:'🏦',d:'0.8 KM'},{n:'Bihar Gramin Bank',i:'🏦',d:'1.1 KM'}],
+  ev:[{n:'EV Charging Station',i:'⚡',d:'2.1 KM'}],
+  police:[{n:'Benipatti Police Station',i:'🚔',d:'0.5 KM'}]
+};
+const titles={hotel:'🏨 Hotels',dhaba:'🍽️ Dhabas & Restaurants',petrol:'⛽ Petrol Pumps',hospital:'🏥 Hospitals',shop:'🛒 Local Shops',atm:'🏦 ATM & Banks',ev:'⚡ EV Charging',police:'🚔 Police Station'};
+
+function showList(type){
+  const data=listings[type]||[];
+  const title=titles[type]||type;
+  const box=document.getElementById('ll-listings');
+  box.innerHTML=`<div class="ll-list-title">${title} in Benipatti</div>`;
+  data.forEach(item=>{
+    const d=document.createElement('div');d.className='ll-listing';
+    d.innerHTML=`<div class="ll-l-icon">${item.i}</div><div><div class="ll-l-name">${item.n}</div><div class="ll-l-info">Google Listed · Open Now</div></div><div class="ll-l-dist">${item.d}</div>`;
+    box.appendChild(d);
+  });
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* SPEED SIM */
+let sv=44;
+setInterval(()=>{
+  sv=Math.round(34+Math.random()*44);
+  const e=document.getElementById('spd');
+  if(e){e.textContent=sv;e.className='spd'+(sv>60?' over':'')}
+  const w=document.getElementById('spw');if(w)w.style.display=sv>60?'flex':'none';
+},2200);
+
+/* SHOW/HIDE CHAT FAB with nav */
+const origGo = go;
+
+/* BUY MODAL */
+function showBuyModal(plan, price) {
+  document.getElementById('bm-plan').textContent = plan;
+  document.getElementById('bm-amount').textContent = '₹' + price + '/महीना · Auto-renew · Cancel anytime';
+  document.getElementById('buyModal').classList.add('open');
+}
+function closeBuyModal() {
+  document.getElementById('buyModal').classList.remove('open');
+}
+function selectPay(el) {
+  document.querySelectorAll('.bm-method').forEach(m => m.style.borderColor = '');
+  el.style.borderColor = 'var(--jade)';
+}
+function confirmPay() {
+  closeBuyModal();
+  setTimeout(() => alert('🎉 Payment Successful!\n\nSAFAR Premium activate ho gaya!\nThank you 🙏'), 200);
+}
+
+/* AI CHATBOT */
+function openChat() {
+  document.getElementById('chatPanel').classList.add('open');
+  document.getElementById('chatFab').style.display = 'none';
+}
+function closeChat() {
+  document.getElementById('chatPanel').classList.remove('open');
+  const fab = document.getElementById('chatFab');
+  if (document.getElementById('bnav').style.display !== 'none') {
+    fab.style.display = 'flex';
+  }
+}
+function quickMsg(text) {
+  document.getElementById('chatInp').value = text;
+  sendMsg();
+}
+function addMsg(text, role) {
+  const msgs = document.getElementById('chatMsgs');
+  const d = document.createElement('div');
+  d.className = 'cmsg ' + role;
+  d.innerHTML = text;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  return d;
+}
+async function sendMsg() {
+  const inp = document.getElementById('chatInp');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  addMsg(text, 'user');
+  const typing = addMsg('⋯ typing...', 'typing');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Tu SAFAR app ka AI assistant hai. SAFAR ek Indian travel/navigation app hai jo Bihar aur India ke logon ke liye banaya gaya hai. Plans: Free (₹0), Smart (₹49/month), Premium (₹149/month). Tu Hindi aur English dono mein jawab de sakta hai — user jo language use kare. Short, helpful, friendly jawab do. Complaints aur problems ke liye empathy dikhao aur solution do.`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await res.json();
+    typing.remove();
+    const reply = data.content?.[0]?.text || 'Maafi chahta hoon, abhi jawab dene mein problem aa rahi hai. Thodi der mein try karein. 🙏';
+    addMsg(reply.replace(/\n/g, '<br>'), 'bot');
+  } catch (e) {
+    typing.remove();
+    addMsg('Network issue aa gaya. Please internet check karein aur dobara try karein. 🙏', 'bot');
+  }
+}
+
+/* SHOW CHAT FAB WHEN NOT ON SPLASH */
+const _origGo = window.go;
+window.go = function(id) {
+  _origGo(id);
+  const fab = document.getElementById('chatFab');
+  if (fab) fab.style.display = (id !== 'splash') ? 'flex' : 'none';
+};
+
+/* LIVE LOCATION SIMULATION */
+const towns=['Benipatti','Jainagar','Phulparas','Khajauli','Sakri','Darbhanga'];
+const townData={
+  'Benipatti':{hotel:4,dhaba:7,petrol:2,hospital:1},
+  'Jainagar':{hotel:2,dhaba:5,petrol:1,hospital:1},
+  'Phulparas':{hotel:1,dhaba:3,petrol:1,hospital:0},
+  'Khajauli':{hotel:3,dhaba:6,petrol:2,hospital:1},
+  'Sakri':{hotel:2,dhaba:4,petrol:1,hospital:1},
+  'Darbhanga':{hotel:18,dhaba:24,petrol:8,hospital:5}
+};
+let ti=0;
+setInterval(()=>{
+  ti=(ti+1)%towns.length;
+  const t=towns[ti];const d=townData[t];
+  document.querySelectorAll('.lp-town').forEach(el=>{
+    el.innerHTML=t+', Madhubani <span>· Live Update</span>';
+  });
+  document.querySelectorAll('.ll-town-label').forEach(el=>el.textContent='📍 '+t);
+  document.querySelectorAll('.ll-town-name').forEach(el=>el.textContent=t);
+},8000);
+</script>
+</body>
+</html>
